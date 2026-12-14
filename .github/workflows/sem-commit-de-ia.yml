@@ -1,0 +1,66 @@
+# Confere que nenhum commit foi feito por um assistente de IA.
+#
+# Regra do projeto (AGENTS.md e doc/politica-uso-ia.md): a IA pode escrever
+# código e sugerir a mensagem de commit, mas quem faz o commit, o push e o PR
+# somos nós, à mão. Assistentes como o Claude Code assinam os commits que fazem
+# com uma linha "Co-Authored-By" e o PR com um rodapé "Generated with ...".
+# Este teste procura essas marcas e reprova a mudança se encontrar alguma.
+# É uma trava a mais, não uma garantia: quem garante é a revisão do PR.
+
+name: Sem commit de IA
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o histórico completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Procurar assinatura de IA nos commits e no PR
+        # Os valores do evento entram por variável de ambiente, e não direto
+        # no script, para que um texto malicioso no PR não vire comando.
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          TOPO_PR: ${{ github.event.pull_request.head.sha }}
+          ANTES: ${{ github.event.before }}
+          DEPOIS: ${{ github.sha }}
+          CORPO_PR: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+
+          # Marcas que os assistentes deixam nos commits e nos PRs.
+          padrao='co-authored-by:.*(claude|anthropic|copilot|openai|codex|chatgpt|gemini|cursor)|generated with \[?(claude|copilot|codex|cursor)|noreply@anthropic\.com'
+
+          # Faixa de commits a conferir: os do PR, ou os que o push trouxe.
+          if [ "$EVENTO" = "pull_request" ]; then
+            faixa=("$BASE_PR..$TOPO_PR")
+          elif [ "$ANTES" = "0000000000000000000000000000000000000000" ]; then
+            faixa=(-1 "$DEPOIS")   # branch nova: confere só o último commit
+          else
+            faixa=("$ANTES..$DEPOIS")
+          fi
+
+          achados=$(git log --format='%h %an: %B' "${faixa[@]}" | grep -iE "$padrao" || true)
+          if [ -n "$achados" ]; then
+            echo "::error::Há commit com assinatura de assistente de IA. Pela regra do projeto, o commit é feito por uma pessoa (ver AGENTS.md)."
+            echo "$achados"
+            exit 1
+          fi
+
+          if [ "$EVENTO" = "pull_request" ] && printf '%s' "$CORPO_PR" | grep -qiE "$padrao"; then
+            echo "::error::O texto do PR tem o rodapé de um assistente de IA. O PR é aberto por uma pessoa; declare o uso de IA no campo próprio do template."
+            exit 1
+          fi
+
+          echo "Nenhuma assinatura de IA encontrada."

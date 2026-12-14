@@ -4,7 +4,10 @@ __pycache__/
 *$py.class
 PoC/
 doc/gh-project-planejamento/plano-github-eap-v4.md
-.claude/
+# Configuração local do Claude Code fica fora do git, exceto o settings.json,
+# que bloqueia commit, push e PR feitos por IA (ver AGENTS.md).
+.claude/*
+!.claude/settings.json
 doc/gh-project-planejamento/interno/
 doc/interno/
 
