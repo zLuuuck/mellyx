@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mellyx · Protótipo navegável</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#09090B; --side:#0F0F12; --surface:#18181B; --surface-2:#111114; --hover:#1F1F23;
+  --border:#27272A; --border-2:#3F3F46;
+  --text:#FAFAFA; --text-2:#D4D4D8; --muted:#A1A1AA;
+  --mel:#F5A524;
+  --critica:#F87171; --alta:#FB923C; --media:#FACC15; --info:#60A5FA; --ok:#4ADE80;
+  --sans: ui-sans-serif, "Segoe UI", system-ui, -apple-system, "Noto Sans", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.app{display:flex;min-height:100vh}
+.side{width:248px;flex-shrink:0;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 14px;gap:22px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px}
+.brand b{font-size:18px;font-weight:600;letter-spacing:-.01em;display:block}
+.brand small{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.navgrp{display:flex;flex-direction:column;gap:2px}
+.navgrp > span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:0 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:8px;color:var(--muted);text-decoration:none}
+.nav:hover{background:var(--hover);color:var(--text)}
+.nav[aria-current="page"]{background:var(--border);color:var(--text);font-weight:500}
+.nav .cnt{margin-left:auto;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:5px;background:rgba(248,113,113,.15);color:var(--critica)}
+.me{margin-top:auto;border-top:1px solid var(--border);padding:12px 10px 0;display:flex;flex-direction:column;gap:8px}
+.me label{font-size:12px;color:var(--muted)}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{min-height:72px;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.crumb{font-size:13px;color:var(--muted);display:flex;gap:8px;margin-bottom:4px}
+.crumb a{color:var(--muted);text-decoration:none}.crumb a:hover{color:var(--text)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.content{padding:24px 32px 40px;display:flex;flex-direction:column;gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px}
+.card h2{margin:0;font-size:15px;font-weight:600}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-main{grid-template-columns:minmax(0,1fr) 360px}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi .v{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.kpi .v b{font-size:30px;font-weight:600;font-family:var(--mono);letter-spacing:-.02em}
+.muted{color:var(--muted)}.mono{font-family:var(--mono)}.small{font-size:12px}
+.btn{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--border-2);background:var(--surface);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:500}
+.btn.pri:hover{background:#E4E4E7}
+.btn.danger{color:var(--critica);border-color:rgba(248,113,113,.45)}
+.btn.sm{height:32px;padding:0 10px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--text)}
+.b{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:500;letter-spacing:.02em;font-family:var(--mono);white-space:nowrap;border:1px solid}
+.b-CRITICA{color:var(--critica);background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.35)}
+.b-ALTA{color:var(--alta);background:rgba(251,146,60,.12);border-color:rgba(251,146,60,.35)}
+.b-MEDIA{color:var(--media);background:rgba(250,204,21,.10);border-color:rgba(250,204,21,.30)}
+.b-INFO{color:var(--info);background:rgba(96,165,250,.12);border-color:rgba(96,165,250,.35)}
+.b-OK{color:var(--ok);background:rgba(74,222,128,.10);border-color:rgba(74,222,128,.30)}
+.b-NEUTRO{color:var(--muted);background:var(--hover);border-color:var(--border-2)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:8px 12px;height:46px;border-bottom:1px solid #1F1F23;font-size:13px;vertical-align:middle}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--hover)}
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:auto}
+.tbl-wrap .card-h{padding:14px 12px 0 20px;margin:0 0 6px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:12px;color:var(--muted)}
+.in{height:40px;padding:0 12px;background:var(--surface);border:1px solid var(--border-2);border-radius:8px;min-width:0}
+.in.err{border-color:var(--critica)}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.err-msg{color:var(--critica);font-size:12px}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:10px;border:1px solid;font-size:13px;line-height:1.55}
+.note.info{border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.08)}
+.note.warn{border-color:rgba(251,146,60,.4);background:rgba(251,146,60,.08)}
+.note.bad{border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
+.note svg{flex-shrink:0;margin-top:2px}
+.chart{height:170px;display:flex;align-items:flex-end;gap:10px;border-bottom:1px solid var(--border-2);padding:0 4px}
+.col{flex:1;display:flex;flex-direction:column-reverse;gap:2px;height:100%}
+.seg{border-radius:2px}
+.xl{display:flex;gap:10px;padding:6px 4px 0;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.xl span{flex:1;text-align:center}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 24px}
+.kv div{display:flex;flex-direction:column;gap:4px}
+.kv span:first-child{font-size:12px;color:var(--muted)}
+.kv span:last-child{font-family:var(--mono);font-size:13.5px;overflow-wrap:anywhere}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px}
+.row > span:first-child{color:var(--muted)}
+.tl{display:grid;grid-template-columns:72px 14px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:38px;padding:0 6px}
+.dot{width:10px;height:10px;border-radius:50%;justify-self:center}
+pre.raw{margin:0;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--text-2);white-space:pre-wrap;overflow:auto}
+.sensor{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.steps li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border)}
+.steps li.atual{border-color:var(--text);background:var(--surface)}
+.steps .n{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:var(--mono);background:var(--border);color:var(--muted)}
+.steps li.feito .n{background:var(--ok);color:var(--bg)}
+.steps li.atual .n{background:var(--text);color:var(--bg)}
+.pick{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;padding:16px 18px;border-radius:12px;cursor:pointer;background:var(--surface);border:2px solid var(--border);width:100%}
+.pick:hover{background:var(--hover)}
+.pick[aria-pressed="true"]{border-color:var(--text);background:var(--hover)}
+.pick[disabled]{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:22px;display:inline-flex;align-items:center;padding:0 8px;border-radius:5px;background:var(--border);color:var(--text-2);font-size:12px;font-family:var(--mono)}
+.onb ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.onb li{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.onb li .n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);background:var(--border);flex-shrink:0}
+.onb li.ok .n{background:var(--ok);color:var(--bg)}
+.onb li div{flex:1}
+.empty{padding:36px 20px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px;line-height:1.55}
+.sw{position:relative;width:40px;height:24px;border-radius:12px;border:1px solid var(--border-2);background:var(--border);cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .15s}
+.sw[aria-checked="true"]{background:rgba(74,222,128,.25);border-color:rgba(74,222,128,.5)}
+.sw[aria-checked="true"]::after{transform:translateX(16px);background:var(--ok)}
+.sw[disabled]{opacity:.45;cursor:not-allowed}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--border-2);border-radius:14px;padding:0;width:min(620px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{padding:22px 24px;display:flex;flex-direction:column;gap:16px}
+.dlg h2{margin:0;font-size:17px}
+.dlg .act{display:flex;justify-content:flex-end;gap:10px}
+.cmd{display:flex;gap:8px;align-items:stretch}
+.cmd code{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--text-2);overflow-wrap:anywhere}
+.toasts{position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;gap:10px;z-index:10}
+.toast{background:var(--surface);border:1px solid var(--border-2);border-radius:10px;padding:12px 16px;font-size:13px;max-width:380px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:in .2s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade{animation:in .18s ease-out}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-main,.g3{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.app{flex-direction:column}.side{position:static;width:auto;height:auto}.content,.top{padding-left:16px;padding-right:16px}.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M14 2.5 24 8.25v11.5L14 25.5 4 19.75V8.25z" stroke="#F5A524" stroke-width="2" stroke-linejoin="round"/><path d="M14 9.5 18.3 12v5L14 19.5 9.7 17v-5z" fill="#F5A524"/></svg>
+      <div><b>Mellyx</b><small>honeypots internos</small></div>
+    </div>
+    <nav id="nav" aria-label="Navegação principal" style="display:flex;flex-direction:column;gap:18px"></nav>
+    <div class="me">
+      <label for="perfil">Ver como</label>
+      <select id="perfil" class="in">
+        <option value="ADMIN">Administrador</option>
+        <option value="ANALISTA">Analista</option>
+      </select>
+      <label for="modo">Dados do protótipo</label>
+      <select id="modo" class="in">
+        <option value="exemplo">Laboratório (exemplo)</option>
+        <option value="vazio">Primeira execução (vazio)</option>
+      </select>
+    </div>
+  </aside>
+  <main>
+    <header class="top" id="top"></header>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ utilitários ============ */
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NOW = Date.now();
+const fmtH = (ts) => new Date(ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const fmtDH = (ts) => new Date(ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const ago = (ts) => { const s = Math.round((Date.now() - ts) / 1000); return s < 60 ? `há ${s} s` : s < 3600 ? `há ${Math.round(s / 60)} min` : `há ${Math.round(s / 3600)} h`; };
+const SEVTXT = { CRITICA: "CRÍTICA", ALTA: "ALTA", MEDIA: "MÉDIA" };
+const SEVORD = { MEDIA: 1, ALTA: 2, CRITICA: 3 };
+const CLSTXT = { VARREDURA: "VARREDURA", EXPLORACAO: "EXPLORAÇÃO", INDEFINIDA: "INDEFINIDA" };
+const badge = (kind, txt) => `<span class="b b-${kind}">${esc(txt)}</span>`;
+const sevB = (s) => badge(s, SEVTXT[s]);
+const triB = (t) => ({ NOVO: badge("INFO", "NOVO"), EM_ANALISE: badge("ALTA", "EM ANÁLISE"), TRATADO: badge("OK", "TRATADO"), EXCECAO: badge("NEUTRO", "EXCEÇÃO") }[t]);
+const ICON = {
+  info: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#60A5FA" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 5h.01"/></svg>',
+  warn: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#FB923C" stroke-width="1.5" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6.5v3M8 11.5h.01"/></svg>',
+  bad: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#F87171" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg>'
+};
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("#toasts").appendChild(t); setTimeout(() => t.remove(), 4200); }
+async function copy(txt) { try { await navigator.clipboard.writeText(txt); toast("Copiado para a área de transferência."); } catch { toast("Não foi possível copiar neste navegador."); } }
+function rndHex(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+const ipNum = (ip) => ip.split(".").reduce((a, o) => a * 256 + Number(o), 0);
+const validIp = (ip) => /^(\d{1,3}\.){3}\d{1,3}$/.test(ip) && ip.split(".").every((o) => Number(o) <= 255);
+
+/* ============ dados de exemplo ============ */
+function seed() {
+  const segmentos = [
+    { id: "s10", vlan: 10, nome: "Usuários", subrede: "192.168.10.0/24", gw: "192.168.10.1", ini: "192.168.10.240", fim: "192.168.10.254" },
+    { id: "s20", vlan: 20, nome: "Servidores", subrede: "192.168.20.0/24", gw: "192.168.20.1", ini: "192.168.20.240", fim: "192.168.20.254" },
+    { id: "s30", vlan: 30, nome: "Guest", subrede: "192.168.30.0/24", gw: "192.168.30.1", ini: "192.168.30.240", fim: "192.168.30.254" }
+  ];
+  const sensores = [
+    { id: "sn1", nome: "sensor-01", modo: "All-in-one", status: "ONLINE", hb: NOW - 12000, versao: "0.1.0", ifs: [{ seg: "s10", pai: "eth0.10", rede: "MACVLAN" }, { seg: "s20", pai: "eth0.20", rede: "MACVLAN" }, { seg: "s30", pai: "eth0.30", rede: "MACVLAN" }] },
+    { id: "sn2", nome: "notebook-lab", modo: "Distribuído", status: "OFFLINE", hb: NOW - 4 * 60000, versao: "0.1.0", ifs: [{ seg: "s10", pai: "wlan0", rede: "PORTMAP", ip: "192.168.10.88" }] }
+  ];
+  const perfis = [
+    { id: "linux", nome: "Estação Linux", motor: "Cowrie", portas: ["SSH 22", "Telnet 23"], so: "Linux" },
+    { id: "win", nome: "Servidor Windows", motor: "OpenCanary", portas: ["SMB 445", "RDP 3389"], so: "Linux (limitação)", aviso: true },
+    { id: "web", nome: "Servidor web interno", motor: "OpenCanary", portas: ["HTTP 80", "FTP 21"], so: "Linux" }
+  ];
+  const instancias = [
+    { id: "i1", nome: "cowrie-01", perfil: "linux", sensor: "sn1", seg: "s10", ip: "192.168.10.241", estado: "ATIVA" },
+    { id: "i2", nome: "canary-usr", perfil: "web", sensor: "sn1", seg: "s10", ip: "192.168.10.242", estado: "ATIVA" },
+    { id: "i3", nome: "canary-win", perfil: "win", sensor: "sn1", seg: "s20", ip: "192.168.20.241", estado: "ATIVA" },
+    { id: "i4", nome: "cowrie-02", perfil: "linux", sensor: "sn1", seg: "s30", ip: "192.168.30.241", estado: "FALHA", erro: "O endereço respondeu à sonda ARP antes da criação. Possível conflito com um host real ou com o DHCP." },
+    { id: "i5", nome: "cowrie-nb", perfil: "linux", sensor: "sn2", seg: "s10", ip: "192.168.10.88", estado: "ATIVA" }
+  ];
+  const excecoes = [{ id: "x1", origem: "192.168.99.10", servico: "Todos", motivo: "Descoberta de rede do Zabbix", por: "Lucas R.", em: NOW - 6 * 86400000 }];
+  const regras = [
+    { id: "r1", nome: "Exploração em qualquer segmento", cond: "Classificação EXPLORAÇÃO, severidade ALTA ou maior", destino: "Teams (Workflows)", ativa: true, sistema: false },
+    { id: "r2", nome: "Varredura em Servidores", cond: "Classificação VARREDURA no segmento VLAN 20", destino: "Teams (Workflows)", ativa: true, sistema: false },
+    { id: "r3", nome: "Sensor offline", cond: "Sem heartbeat por 3 ciclos (90 s)", destino: "Teams (Workflows)", ativa: true, sistema: true },
+    { id: "r4", nome: "Instância em falha", cond: "Isca com estado FALHA", destino: "Teams (Workflows)", ativa: true, sistema: true }
+  ];
+  const ev = []; let sess = 0;
+  const add = (minAgo, inst, origem, porta, eventid, cls, sev, extra = {}) => ev.push({ ts: NOW - minAgo * 60000, inst, origem, porta, eventid, cls, sev, ...extra });
+  const cowrieSess = (minAgo, inst, origem, tentativas, sucesso, cmds = []) => {
+    const s = (++sess).toString(16).padStart(4, "0") + rndHex(4); let m = minAgo;
+    add(m, inst, origem, 22, "cowrie.session.connect", "VARREDURA", "MEDIA", { sessao: s, desc: "conexão aberta" });
+    add(m - 0.01, inst, origem, 22, "cowrie.client.version", "VARREDURA", "MEDIA", { sessao: s, desc: "cliente SSH identificado" });
+    tentativas.forEach((u, k) => add(m - 0.1 * (k + 1), inst, origem, 22, "cowrie.login.failed", "EXPLORACAO", "ALTA", { sessao: s, usuario: u, desc: `login falhou (${u})` }));
+    if (sucesso) {
+      m -= 0.1 * (tentativas.length + 1);
+      add(m, inst, origem, 22, "cowrie.login.success", "EXPLORACAO", "CRITICA", { sessao: s, usuario: sucesso, desc: `login aceito (${sucesso})` });
+      cmds.forEach((c, k) => add(m - 0.2 * (k + 1), inst, origem, 22, "cowrie.command.input", "EXPLORACAO", "CRITICA", { sessao: s, usuario: sucesso, comando: c, desc: `comando: ${c}` }));
+    }
+  };
+  for (let h = 2; h < 24; h += 4) ["i1", "i2", "i3"].forEach((i, k) => add(h * 60 + k, i, "192.168.99.10", i === "i1" ? 22 : i === "i2" ? 80 : 445, i === "i1" ? "cowrie.session.connect" : "opencanary.conexao", "VARREDURA", "MEDIA", { desc: "conexão sem dados de aplicação" }));
+  add(80, "i2", "192.168.10.37", 80, "opencanary.http.get", "VARREDURA", "MEDIA", { desc: "GET / (banner)" });
+  add(79.5, "i2", "192.168.10.37", 21, "opencanary.ftp.login", "EXPLORACAO", "ALTA", { usuario: "anonymous", desc: "tentativa de login FTP (anonymous)" });
+  cowrieSess(20, "i1", "192.168.10.37", ["root", "ubuntu", "admin"], null);
+  cowrieSess(310, "i1", "192.168.10.52", ["root"], "pi", ["uname -a", "cat /etc/passwd", "ls -la /home"]);
+  add(140, "i3", "192.168.20.15", 445, "opencanary.smb.conexao", "VARREDURA", "MEDIA", { desc: "sessão SMB aberta" });
+  add(139, "i3", "192.168.20.15", 445, "opencanary.smb.login", "EXPLORACAO", "ALTA", { usuario: "administrador", desc: "tentativa de login SMB (administrador)" });
+  add(138, "i3", "192.168.20.15", 445, "opencanary.smb.arquivo", "EXPLORACAO", "ALTA", { desc: "abertura de arquivo no compartilhamento" });
+  ev.sort((a, b) => a.ts - b.ts);
+  ev.forEach((e, k) => {
+    e.num = "EV-" + String(281 + k).padStart(6, "0");
+    e.excecao = excecoes.some((x) => x.origem === e.origem);
+    e.tri = e.excecao ? "EXCECAO" : (NOW - e.ts > 4 * 3600000 ? "TRATADO" : "NOVO");
+  });
+  ev.filter((e) => e.origem === "192.168.20.15").forEach((e) => (e.tri = "EM_ANALISE"));
+  const auditoria = [
+    { ts: NOW - 86400000, quem: "Lucas R.", acao: "Implantou honeypot", alvo: "cowrie-02 · 192.168.30.241" },
+    { ts: NOW - 2 * 86400000, quem: "Agente", acao: "Tentativa de enrollment com token inválido", alvo: "origem 192.168.10.37" },
+    { ts: NOW - 5 * 86400000 + 60000, quem: "Lucas R.", acao: "Implantou honeypot", alvo: "canary-win · 192.168.20.241" },
+    { ts: NOW - 5 * 86400000, quem: "Lucas R.", acao: "Implantou honeypot", alvo: "cowrie-01 · 192.168.10.241" },
+    { ts: NOW - 6 * 86400000, quem: "Lucas R.", acao: "Criou exceção", alvo: "192.168.99.10 (Zabbix)" }
+  ];
+  return { segmentos, sensores, perfis, instancias, excecoes, regras, eventos: ev.reverse(), auditoria };
+}
+function vazio() {
+  const d = seed();
+  return { segmentos: [], sensores: [], perfis: d.perfis, instancias: [], excecoes: [], eventos: [], auditoria: [], regras: d.regras.filter((r) => r.sistema) };
+}
+
+/* ============ estado ============ */
+let D = seed();
+const FILTRO0 = () => ({ q: "", cls: "", sev: "", tri: "", seg: "" });
+const UI = { perfil: "ADMIN", filtro: FILTRO0(), tabela: false, mostrarSenha: false, wiz: null };
+const isAdmin = () => UI.perfil === "ADMIN";
+const segById = (id) => D.segmentos.find((s) => s.id === id);
+const snById = (id) => D.sensores.find((s) => s.id === id);
+const instById = (id) => D.instancias.find((i) => i.id === id);
+const perfilById = (id) => D.perfis.find((p) => p.id === id);
+const segTxt = (id) => { const s = segById(id); return s ? `VLAN ${s.vlan} · ${s.nome}` : "removido"; };
+const audit = (acao, alvo) => D.auditoria.unshift({ ts: Date.now(), quem: isAdmin() ? "Lucas R." : "Analista", acao, alvo });
+function regraDe(e) {
+  if (e.excecao) return null;
+  const i = instById(e.inst);
+  if (e.cls === "EXPLORACAO" && SEVORD[e.sev] >= 2) return D.regras.find((r) => r.id === "r1" && r.ativa) || null;
+  if (e.cls === "VARREDURA" && i && i.seg === "s20") return D.regras.find((r) => r.id === "r2" && r.ativa) || null;
+  return null;
+}
+
+/* ============ navegação ============ */
+const MENU = [
+  ["Monitoramento", [["painel", "Painel", '<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>'], ["eventos", "Eventos", '<path d="M2 8h2.5l2-5 3 10 2-5H14"/>'], ["sensores", "Sensores", '<rect x="2" y="3" width="12" height="4" rx="1"/><rect x="2" y="9" width="12" height="4" rx="1"/><path d="M5 5h.01M5 11h.01"/>'], ["honeypots", "Honeypots", '<path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/>']]],
+  ["Configuração", [["segmentos", "Segmentos", '<path d="M8 2 14 5 8 8 2 5z"/><path d="M2 8l6 3 6-3M2 11l6 3 6-3"/>'], ["regras", "Regras de alerta", '<path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3z"/><path d="M6.5 14h3"/>'], ["excecoes", "Exceções", '<circle cx="8" cy="8" r="6"/><path d="M4 12 12 4"/>']]],
+  ["Administração", [["auditoria", "Auditoria", '<rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M6 6h4M6 9h4M6 12h2"/>', true]]]
+];
+function renderNav(cur) {
+  const novos = D.eventos.filter((e) => e.tri === "NOVO").length;
+  $("#nav").innerHTML = MENU.map(([g, items]) => {
+    const vis = items.filter((it) => !it[3] || isAdmin());
+    if (!vis.length) return "";
+    return `<div class="navgrp"><span>${g}</span>${vis.map(([id, t, svg]) => `<a class="nav" href="#/${id}" ${cur === id ? 'aria-current="page"' : ""}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${svg}</svg>${t}${id === "eventos" && novos ? `<span class="cnt" aria-label="${novos} não tratados">${novos}</span>` : ""}</a>`).join("")}</div>`;
+  }).join("");
+}
+function setTop(titulo, sub, tools = "", crumb = "") {
+  $("#top").innerHTML = `<div>${crumb ? `<nav class="crumb" aria-label="Trilha">${crumb}</nav>` : ""}<h1>${titulo}</h1>${sub ? `<p>${sub}</p>` : ""}</div><div class="tools">${tools}</div>`;
+}
+function route() {
+  const [, r = "painel", arg] = location.hash.split("/");
+  const views = { painel, eventos, evento, sensores, honeypots, implantar, segmentos, regras, excecoes, auditoria };
+  if ((r === "auditoria" || r === "implantar") && !isAdmin()) { location.hash = "#/painel"; return; }
+  renderNav(r === "evento" ? "eventos" : r === "implantar" ? "honeypots" : r);
+  $("#view").innerHTML = "";
+  (views[r] || painel)(arg);
+  $("#view").firstElementChild?.classList.add("fade");
+}
+
+/* ============ Painel ============ */
+function painel() {
+  const offline = D.sensores.filter((s) => s.status === "OFFLINE");
+  const falhas = D.instancias.filter((i) => i.estado === "FALHA");
+  setTop("Painel", "Interações com iscas nos segmentos monitorados", offline.length ? badge("CRITICA", `${offline.length} sensor offline`) : "");
+  if (!D.segmentos.length || !D.sensores.length || !D.instancias.length) return onboarding();
+  const dia = D.eventos.filter((e) => NOW - e.ts < 86400000);
+  const expl = dia.filter((e) => e.cls === "EXPLORACAO");
+  const novos = D.eventos.filter((e) => e.tri === "NOVO");
+  const on = D.sensores.filter((s) => s.status === "ONLINE").length;
+  const ativas = D.instancias.filter((i) => i.estado === "ATIVA").length;
+  const kpi = (l, v, s) => `<div class="card kpi"><span>${l}</span><div class="v"><b>${v}</b><span>${s}</span></div></div>`;
+  const B = [...Array(12)].map((_, k) => {
+    const t0 = NOW - (12 - k) * 7200000, t1 = t0 + 7200000;
+    const es = dia.filter((e) => e.ts >= t0 && e.ts < t1);
+    const c = (s) => es.filter((e) => e.sev === s).length;
+    return { h: new Date(t0).getHours().toString().padStart(2, "0") + "h", m: c("MEDIA"), a: c("ALTA"), c: c("CRITICA") };
+  });
+  const max = Math.max(4, ...B.map((b) => b.m + b.a + b.c));
+  const seg = (n, cor) => n ? `<div class="seg" style="height:${(n / max) * 100}%;background:${cor}"></div>` : "";
+  const grafico = UI.tabela
+    ? `<table class="tbl"><caption class="sr">Eventos por faixa de duas horas</caption><thead><tr><th>Faixa</th><th>Média</th><th>Alta</th><th>Crítica</th></tr></thead><tbody>${B.map((b) => `<tr><td class="mono">${b.h}</td><td class="mono">${b.m}</td><td class="mono">${b.a}</td><td class="mono">${b.c}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="chart" role="img" aria-label="Barras empilhadas com eventos por faixa de duas horas. Use Ver como tabela para os valores.">${B.map((b) => `<div class="col" title="${b.h}: ${b.m} média, ${b.a} alta, ${b.c} crítica">${seg(b.m, "var(--media)")}${seg(b.a, "var(--alta)")}${seg(b.c, "var(--critica)")}</div>`).join("")}</div><div class="xl">${B.map((b) => `<span>${b.h}</span>`).join("")}</div>`;
+  const porOrigem = {};
+  dia.filter((e) => !e.excecao).forEach((e) => { const o = (porOrigem[e.origem] ||= { n: 0, iscas: new Set(), max: "MEDIA" }); o.n++; o.iscas.add(e.inst); if (SEVORD[e.sev] > SEVORD[o.max]) o.max = e.sev; });
+  const top = Object.entries(porOrigem).sort((a, b) => SEVORD[b[1].max] - SEVORD[a[1].max] || b[1].n - a[1].n).slice(0, 4);
+  $("#view").innerHTML = `<div style="display:flex;flex-direction:column;gap:20px">
+    ${falhas.length ? `<div class="note bad">${ICON.bad}<div><b>${falhas.length} isca em falha:</b> ${falhas.map((f) => `${esc(f.nome)} (${esc(f.ip)})`).join(", ")}. Um ponto do segmento ficou sem cobertura. <a href="#/honeypots">Ver honeypots</a></div></div>` : ""}
+    <div class="grid g4">
+      ${kpi("Eventos", dia.length, "últimas 24 h")}
+      ${kpi("Explorações", expl.length, `${expl.filter((e) => e.sev === "CRITICA").length} críticas`)}
+      ${kpi("Não tratados", novos.length, "aguardando triagem")}
+      ${kpi("Sensores online", `${on}/${D.sensores.length}`, `${ativas} iscas ativas`)}
+    </div>
+    <div class="grid g-main">
+      <section class="card"><div class="card-h"><h2>Eventos por faixa de 2 h, por severidade</h2><div class="tools"><div class="legend"><span><i style="background:var(--critica)"></i>Crítica</span><span><i style="background:var(--alta)"></i>Alta</span><span><i style="background:var(--media)"></i>Média</span></div><button class="btn sm" data-act="tabela">${UI.tabela ? "Ver como gráfico" : "Ver como tabela"}</button></div></div>${grafico}</section>
+      <section class="card"><div class="card-h"><h2>Origens mais ativas</h2></div><div class="rows">${top.length ? top.map(([ip, o]) => `<div class="row"><span><a href="#/eventos" class="mono" data-act="filtrar" data-q="${ip}" style="color:var(--text)">${ip}</a><br><span class="small muted">${o.n} eventos · ${o.iscas.size} iscas tocadas</span></span>${sevB(o.max)}</div>`).join("") : '<p class="muted">Sem eventos fora da lista de exceções.</p>'}</div><p class="small muted" style="margin:14px 0 0;line-height:1.5">Origens que tocam várias iscas do mesmo segmento são o principal sinal de movimentação lateral.</p></section>
+    </div>
+    <div class="grid g-main">
+      <section class="tbl-wrap"><div class="card-h"><h2>Últimos eventos</h2><a class="btn sm" href="#/eventos">Ver todos</a></div>${tabelaEventos(D.eventos.slice(0, 7))}</section>
+      <section class="card"><div class="card-h"><h2>Sensores</h2><a class="btn sm" href="#/sensores">Gerenciar</a></div><div class="rows">${D.sensores.map(cardSensor).join("")}</div></section>
+    </div></div>`;
+}
+function cardSensor(s) {
+  const st = { ONLINE: badge("OK", "ONLINE"), OFFLINE: badge("CRITICA", "OFFLINE"), REVOGADO: badge("NEUTRO", "REVOGADO") }[s.status];
+  const n = D.instancias.filter((i) => i.sensor === s.id && i.estado !== "REMOVIDA").length;
+  const redes = [...new Set(s.ifs.map((i) => i.rede))].join(", ");
+  return `<div class="sensor"><div class="row"><b class="mono" style="font-weight:500">${esc(s.nome)}</b>${st}</div><span class="small muted">${esc(s.modo)} · ${redes || "sem interface"} · VLAN ${s.ifs.map((i) => segById(i.seg)?.vlan).join(", ") || "nenhuma"}</span><span class="small muted">${s.status === "REVOGADO" ? "Credencial invalidada" : `Heartbeat ${ago(s.hb)}`} · ${n} iscas</span></div>`;
+}
+function onboarding() {
+  const passos = [
+    [D.segmentos.length > 0, "Cadastre um segmento", "VLAN, subrede e a faixa de IPs reservada para as iscas (fora do DHCP).", "#/segmentos", "Cadastrar segmento"],
+    [D.sensores.length > 0, "Adicione um sensor", "Gere um token de uso único e rode o comando de instalação no host do sensor.", "#/sensores", "Adicionar sensor"],
+    [D.instancias.length > 0, "Implante a primeira isca", "Escolha o segmento, o perfil e confirme o IP sugerido.", "#/implantar", "Implantar honeypot"]
+  ];
+  const prox = passos.findIndex((p) => !p[0]);
+  $("#view").innerHTML = `<section class="card onb" style="max-width:820px"><div class="card-h"><h2>Primeiros passos</h2><span class="small muted">${passos.filter((p) => p[0]).length} de 3 concluídos</span></div>
+  <p class="muted" style="margin:0 0 16px;line-height:1.55">O Mellyx ainda não tem iscas no ar. Em três passos você terá um honeypot com IP próprio dentro de uma VLAN, enviando eventos para este painel.</p>
+  <ol>${passos.map((p, k) => `<li class="${p[0] ? "ok" : ""}"><span class="n">${p[0] ? "✓" : k + 1}</span><div><b>${p[1]}</b><div class="small muted" style="margin-top:2px">${p[2]}</div></div>${!p[0] && k === prox ? (isAdmin() ? `<a class="btn pri" href="${p[3]}">${p[4]}</a>` : '<span class="small muted">Requer administrador</span>') : ""}</li>`).join("")}</ol></section>`;
+}
+
+/* ============ Eventos ============ */
+function filtrados() {
+  const f = UI.filtro;
+  return D.eventos.filter((e) => {
+    const i = instById(e.inst);
+    if (f.q && !(e.origem.includes(f.q) || (i && (i.nome.includes(f.q) || i.ip.includes(f.q))) || e.num.toLowerCase().includes(f.q.toLowerCase()))) return false;
+    if (f.cls && e.cls !== f.cls) return false;
+    if (f.sev && e.sev !== f.sev) return false;
+    if (f.tri && e.tri !== f.tri) return false;
+    if (f.seg && (!i || i.seg !== f.seg)) return false;
+    return true;
+  });
+}
+function tabelaEventos(lista) {
+  if (!lista.length) return `<div class="empty">Nenhum evento encontrado.${D.eventos.length ? ' <button class="link" data-act="limpar">Limpar filtros</button>' : " Assim que alguém tocar uma isca, o evento aparece aqui."}</div>`;
+  return `<table class="tbl"><thead><tr><th>Evento</th><th>Hora</th><th>Origem</th><th>Isca</th><th>Segmento</th><th>Classificação</th><th>Severidade</th><th>Triagem</th></tr></thead><tbody>${lista.map((e) => {
+    const i = instById(e.inst);
+    return `<tr class="click" data-go="#/evento/${e.num}"><td><a class="mono" href="#/evento/${e.num}" style="text-decoration:none">${e.num}</a></td><td class="mono muted">${fmtH(e.ts)}</td><td class="mono">${e.origem}</td><td class="mono">${i ? esc(i.nome) : "?"}</td><td>${i ? segTxt(i.seg) : ""}</td><td class="mono small">${CLSTXT[e.cls]}</td><td>${sevB(e.sev)}</td><td>${triB(e.tri)}</td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+function eventos() {
+  setTop("Eventos", "Toda interação com uma isca é registrada; nada é descartado", `<button class="btn" data-act="csv">Exportar CSV</button>`);
+  const f = UI.filtro;
+  const opt = (v, t, cur) => `<option value="${v}" ${cur === v ? "selected" : ""}>${t}</option>`;
+  const lista = filtrados();
+  $("#view").innerHTML = `<div style="display:flex;flex-direction:column;gap:16px"><div class="filters">
+    <div class="f" style="flex:1;min-width:220px"><label for="fq">Buscar origem, isca ou número</label><input id="fq" class="in" data-f="q" value="${esc(f.q)}" placeholder="ex.: 192.168.10.37"></div>
+    <div class="f"><label for="fseg">Segmento</label><select id="fseg" class="in" data-f="seg">${opt("", "Todos", f.seg)}${D.segmentos.map((s) => opt(s.id, `VLAN ${s.vlan} · ${s.nome}`, f.seg)).join("")}</select></div>
+    <div class="f"><label for="fcls">Classificação</label><select id="fcls" class="in" data-f="cls">${opt("", "Todas", f.cls)}${opt("VARREDURA", "Varredura", f.cls)}${opt("EXPLORACAO", "Exploração", f.cls)}</select></div>
+    <div class="f"><label for="fsev">Severidade</label><select id="fsev" class="in" data-f="sev">${opt("", "Todas", f.sev)}${opt("CRITICA", "Crítica", f.sev)}${opt("ALTA", "Alta", f.sev)}${opt("MEDIA", "Média", f.sev)}</select></div>
+    <div class="f"><label for="ftri">Triagem</label><select id="ftri" class="in" data-f="tri">${opt("", "Todas", f.tri)}${opt("NOVO", "Novo", f.tri)}${opt("EM_ANALISE", "Em análise", f.tri)}${opt("TRATADO", "Tratado", f.tri)}${opt("EXCECAO", "Exceção", f.tri)}</select></div>
+  </div><p class="small muted" style="margin:0" aria-live="polite">${lista.length} de ${D.eventos.length} eventos</p>
+  <section class="tbl-wrap">${tabelaEventos(lista)}</section></div>`;
+}
+function exportarCsv() {
+  const linhas = [["numero", "data_hora", "origem", "isca", "ip_isca", "segmento", "evento", "classificacao", "severidade", "triagem", "usuario"]];
+  filtrados().forEach((e) => { const i = instById(e.inst); linhas.push([e.num, new Date(e.ts).toISOString(), e.origem, i?.nome, i?.ip, i ? segTxt(i.seg) : "", e.eventid, e.cls, e.sev, e.tri, e.usuario || ""]); });
+  const csv = linhas.map((l) => l.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" })); a.download = "mellyx_eventos.csv"; a.click();
+  toast("CSV gerado. Senhas capturadas não são exportadas.");
+}
+
+/* ============ Detalhe do evento ============ */
+const TITULO = { "cowrie.session.connect": "Conexão SSH aberta", "cowrie.client.version": "Cliente SSH identificado", "cowrie.login.failed": "Tentativa de login SSH", "cowrie.login.success": "Login SSH aceito pela isca", "cowrie.command.input": "Comando executado na isca", "opencanary.conexao": "Conexão a serviço da isca", "opencanary.http.get": "Requisição HTTP à isca", "opencanary.ftp.login": "Tentativa de login FTP", "opencanary.smb.conexao": "Sessão SMB aberta", "opencanary.smb.login": "Tentativa de login SMB", "opencanary.smb.arquivo": "Arquivo aberto no compartilhamento" };
+function evento(num) {
+  const e = D.eventos.find((x) => x.num === num);
+  if (!e) { setTop("Evento não encontrado", ""); $("#view").innerHTML = '<div class="empty">Este evento não existe nos dados atuais. <a class="btn" href="#/eventos">Voltar para eventos</a></div>'; return; }
+  const i = instById(e.inst), p = i && perfilById(i.perfil), s = i && snById(i.sensor), sg = i && segById(i.seg);
+  const regra = regraDe(e);
+  const triBtns = e.tri === "EXCECAO" ? "" : e.tri === "TRATADO"
+    ? `<button class="btn" data-act="tri" data-v="EM_ANALISE" data-n="${e.num}">Reabrir</button>`
+    : `${e.tri === "NOVO" ? `<button class="btn" data-act="tri" data-v="EM_ANALISE" data-n="${e.num}">Assumir análise</button>` : ""}<button class="btn pri" data-act="tri" data-v="TRATADO" data-n="${e.num}">Marcar como tratado</button>`;
+  setTop(`${esc(TITULO[e.eventid] || e.eventid)} ${sevB(e.sev)} ${badge("NEUTRO", CLSTXT[e.cls])}`, `Triagem: ${triB(e.tri)}`, triBtns, `<a href="#/eventos">Eventos</a><span aria-hidden="true">/</span><span class="mono">${e.num}</span>`);
+  const relac = e.sessao
+    ? D.eventos.filter((x) => x.sessao === e.sessao).slice().reverse()
+    : D.eventos.filter((x) => x.origem === e.origem && x.inst === e.inst && Math.abs(x.ts - e.ts) < 600000).slice().reverse();
+  const cor = { MEDIA: "var(--media)", ALTA: "var(--alta)", CRITICA: "var(--critica)" };
+  const dupl = regra ? D.eventos.filter((x) => x.origem === e.origem && x.inst === e.inst && x.cls === e.cls && Math.abs(x.ts - e.ts) <= 300000).length : 0;
+  const mostra = UI.mostrarSenha && isAdmin();
+  const bruto = e.eventid.startsWith("cowrie")
+    ? { eventid: e.eventid, src_ip: e.origem, dst_ip: i?.ip, dst_port: e.porta, session: e.sessao, ...(e.usuario ? { username: e.usuario } : {}), ...(e.eventid.includes("login") ? { password: mostra ? "Senha123!" : "[OCULTADA]" } : {}), ...(e.comando ? { input: e.comando } : {}), timestamp: new Date(e.ts).toISOString() }
+    : { src_host: e.origem, dst_host: i?.ip, dst_port: e.porta, logtype: "[código do logger.py]", logdata: e.usuario ? { USERNAME: e.usuario, PASSWORD: mostra ? "Senha123!" : "[OCULTADA]" } : {}, local_time: new Date(e.ts).toISOString() };
+  const temSenha = e.eventid.includes("login");
+  const porque = e.excecao
+    ? "Esta origem está na lista de exceções, então o evento foi registrado mas não gerou alerta."
+    : e.cls === "VARREDURA"
+      ? "Nenhum uso legítimo toca uma isca. Aqui houve só conexão, sem autenticação nem comando: típico de reconhecimento da rede."
+      : e.sev === "CRITICA"
+        ? "O atacante passou da autenticação e interagiu com o sistema emulado. Trate a origem como comprometida."
+        : "Nenhum uso legítimo toca uma isca, e houve tentativa de autenticação: alguém está testando credenciais dentro do segmento.";
+  const daOrigem = D.eventos.filter((x) => x.origem === e.origem);
+  $("#view").innerHTML = `<div class="grid" style="grid-template-columns:minmax(0,1fr) 380px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <section class="card"><div class="card-h"><h2>Resumo</h2></div><div class="kv">
+        <div><span>Origem</span><span>${e.origem}</span></div><div><span>Isca</span><span>${esc(i?.nome)} · ${esc(i?.ip)}</span></div>
+        <div><span>Serviço</span><span>${e.porta}/tcp</span></div><div><span>Segmento</span><span>${sg ? `VLAN ${sg.vlan} · ${esc(sg.nome)}` : ""}</span></div>
+        <div><span>Sensor</span><span>${esc(s?.nome)}</span></div><div><span>Perfil</span><span>${esc(p?.nome)} (${esc(p?.motor)})</span></div>
+        <div><span>Ocorrido em</span><span>${fmtDH(e.ts)}</span></div><div><span>Recebido em</span><span>${fmtDH(e.ts + 3000)} (+3 s)</span></div>
+      </div></section>
+      <section class="card"><div class="card-h"><h2>${e.sessao ? "Linha do tempo da sessão" : "Eventos próximos desta origem na mesma isca"}</h2>${e.sessao ? `<span class="small muted mono">sessão ${esc(e.sessao)}</span>` : ""}</div>
+        ${relac.map((x) => `<div class="tl" style="${x.num === e.num ? "background:var(--hover);border-radius:8px" : ""}"><span class="mono small muted">${fmtH(x.ts)}</span><span class="dot" style="background:${cor[x.sev]}"></span><span><span class="mono small">${esc(x.eventid)}</span> <span class="muted small">${esc(x.desc)}${x.num === e.num ? " (este evento)" : ""}</span></span>${x.num === e.num ? sevB(x.sev) : `<a class="link small" href="#/evento/${x.num}">abrir</a>`}</div>`).join("")}
+      </section>
+      <section class="card"><div class="card-h"><h2>Dados brutos (${esc(p?.motor)}, JSON)</h2><div class="tools">${temSenha ? (isAdmin() ? `<button class="btn sm" data-act="senha">${mostra ? "Ocultar senha" : "Mostrar senha"}</button>` : '<span class="small muted">Senha visível só para administrador</span>') : ""}<button class="btn sm" data-act="copiar-json">Copiar</button></div></div>
+        <pre class="raw" id="raw">${esc(JSON.stringify(bruto, null, 2))}</pre>
+        ${e.eventid.startsWith("opencanary") ? '<p class="small muted" style="margin:10px 0 0">O código numérico de <span class="mono">logtype</span> vem da tabela de classificação; aqui está como marcador.</p>' : ""}
+      </section>
+    </div>
+    <aside style="display:flex;flex-direction:column;gap:20px">
+      <section class="card"><div class="card-h"><h2>Por que é suspeito</h2></div><p style="margin:0;line-height:1.6;color:var(--text-2)">${porque}</p></section>
+      <section class="card"><div class="card-h"><h2>Alerta</h2></div><div class="rows">
+        ${regra ? `<div class="row"><span>Regra</span><span>${esc(regra.nome)}</span></div><div class="row"><span>Destino</span><span>${esc(regra.destino)}</span></div><div class="row"><span>Envio</span>${badge("OK", "ENVIADO · 1ª tentativa")}</div><div class="row"><span>Agrupado com</span><span class="mono">${dupl} em 5 min</span></div>`
+          : `<p class="muted" style="margin:0;line-height:1.55">${e.excecao ? "Sem alerta: origem na lista de exceções." : "Nenhuma regra ativa cobre este evento. Ele fica registrado e visível no painel."}</p>`}
+      </div></section>
+      <section class="card"><div class="card-h"><h2>Origem ${e.origem}</h2></div><div class="rows">
+        <div class="row"><span>Eventos em 24 h</span><span class="mono">${daOrigem.filter((x) => NOW - x.ts < 86400000).length}</span></div>
+        <div class="row"><span>Iscas tocadas</span><span class="mono">${new Set(daOrigem.map((x) => x.inst)).size}</span></div>
+        <div class="row"><span>Primeiro contato</span><span class="mono">${fmtDH(Math.min(...daOrigem.map((x) => x.ts)))}</span></div>
+      </div><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><a class="btn sm" href="#/eventos" data-act="filtrar" data-q="${e.origem}">Ver eventos desta origem</a>${isAdmin() && !e.excecao ? `<button class="btn sm" data-act="nova-excecao" data-q="${e.origem}">Criar exceção</button>` : ""}</div></section>
+    </aside></div>`;
+}
+
+/* ============ Sensores ============ */
+const stSensor = (s) => ({ ONLINE: badge("OK", "ONLINE"), OFFLINE: badge("CRITICA", "OFFLINE"), REVOGADO: badge("NEUTRO", "REVOGADO") }[s]);
+function sensores() {
+  setTop("Sensores", "Hosts com o agente: puxam o estado desejado e enviam eventos (conexão só de saída)", isAdmin() ? '<button class="btn pri" data-act="novo-sensor">Adicionar sensor</button>' : "");
+  if (!D.sensores.length) { $("#view").innerHTML = `<section class="card"><div class="empty"><b style="color:var(--text)">Nenhum sensor registrado</b>O sensor é o host que roda as iscas. Pode ser o mesmo host do manager (all-in-one).${isAdmin() ? '<button class="btn pri" data-act="novo-sensor">Adicionar sensor</button>' : ""}</div></section>`; return; }
+  $("#view").innerHTML = `<section class="tbl-wrap"><table class="tbl"><thead><tr><th>Sensor</th><th>Modo</th><th>Interfaces</th><th>Status</th><th>Último heartbeat</th><th>Iscas</th><th>Agente</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${D.sensores.map((s) => `<tr>
+    <td class="mono">${esc(s.nome)}</td><td>${esc(s.modo)}</td>
+    <td class="small">${s.ifs.length ? s.ifs.map((f) => `<span class="mono">${esc(f.pai)}</span> para VLAN ${segById(f.seg)?.vlan ?? "?"} <span class="muted">(${f.rede})</span>`).join("<br>") : '<span class="muted">nenhuma associada</span>'}</td>
+    <td>${stSensor(s.status)}</td>
+    <td class="mono small">${s.status === "REVOGADO" ? "n/a" : ago(s.hb)}</td>
+    <td class="mono">${D.instancias.filter((i) => i.sensor === s.id && i.estado !== "REMOVIDA").length}</td><td class="mono small">${s.versao}</td>
+    <td style="text-align:right">${isAdmin() && s.status !== "REVOGADO" ? `<button class="btn sm danger" data-act="revogar" data-id="${s.id}">Revogar</button>` : ""}</td></tr>`).join("")}</tbody></table></section>
+    ${D.sensores.some((s) => s.ifs.some((f) => f.rede === "PORTMAP")) ? `<div class="note info">${ICON.info}<div>Sensores em <b>PORTMAP</b> (ex.: notebook no Wi-Fi) não criam hosts novos na VLAN: a isca usa o IP do próprio sensor, uma instância por porta.</div></div>` : ""}`;
+}
+function dlgNovoSensor() {
+  const token = rndHex(16);
+  const cmd = `curl -fsS --cacert mellyx-ca.pem https://mellyx.gerencia.lan/agente/instalar.sh | sudo sh -s -- --token ${token} --ca-sha256 9C:1E:47:D2:0B:AF:63:58`;
+  openDlg(`<div class="dlg"><h2 id="dlg-t">Adicionar sensor</h2>
+    <p class="muted" style="margin:0;line-height:1.55">Rode o comando abaixo no host do sensor. Ele baixa o agente, valida o certificado do manager pela impressão digital e troca o token por uma credencial própria.</p>
+    <div class="cmd"><code>${esc(cmd)}</code><button class="btn sm" data-act="copiar" data-txt="${esc(cmd)}">Copiar</button></div>
+    <div class="note warn">${ICON.warn}<div>O token é de <b>uso único</b>, expira em <b>24 h</b> e não será exibido de novo. O host deve ser dedicado ao Mellyx: o agente controla o Docker local.</div></div>
+    <div class="act"><button class="btn" data-act="fechar">Fechar</button><button class="btn pri" data-act="simular-enroll">Simular registro do agente</button></div></div>`);
+}
+
+/* ============ Honeypots ============ */
+const ESTADO = { ATIVA: badge("OK", "ATIVA"), PENDENTE: '<span class="b b-INFO pulse">PENDENTE</span>', FALHA: badge("CRITICA", "FALHA"), REMOVENDO: '<span class="b b-NEUTRO pulse">REMOVENDO</span>', REMOVIDA: badge("NEUTRO", "REMOVIDA") };
+function honeypots() {
+  const podeImpl = D.sensores.some((s) => s.status === "ONLINE") && D.segmentos.length;
+  setTop("Honeypots", "Iscas em execução nos sensores, com o estado reportado pelo agente", isAdmin() ? (podeImpl ? '<a class="btn pri" href="#/implantar">Implantar honeypot</a>' : '<button class="btn pri" disabled title="Requer segmento e sensor online">Implantar honeypot</button>') : "");
+  const lista = D.instancias.filter((i) => i.estado !== "REMOVIDA");
+  if (!lista.length) { $("#view").innerHTML = `<section class="card"><div class="empty"><b style="color:var(--text)">Nenhuma isca no ar</b>${podeImpl ? "Implante uma isca para começar a receber eventos." : "Primeiro cadastre um segmento e adicione um sensor."}${isAdmin() ? (podeImpl ? '<a class="btn pri" href="#/implantar">Implantar honeypot</a>' : '<a class="btn pri" href="#/painel">Ver primeiros passos</a>') : ""}</div></section>`; return; }
+  $("#view").innerHTML = `<section class="tbl-wrap"><table class="tbl"><thead><tr><th>Isca</th><th>Perfil</th><th>Segmento</th><th>Sensor</th><th>Endereço</th><th>Estado</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${lista.map((i) => {
+    const s = snById(i.sensor), p = perfilById(i.perfil), f = s?.ifs.find((x) => x.seg === i.seg);
+    const semContato = s && s.status !== "ONLINE" && i.estado === "ATIVA";
+    return `<tr><td class="mono">${esc(i.nome)}</td><td>${esc(p?.nome)} <span class="muted small">(${esc(p?.motor)})</span></td><td>${segTxt(i.seg)}</td><td class="mono small">${esc(s?.nome)}</td>
+      <td class="mono small">${esc(i.ip)} <span class="muted">${f?.rede === "PORTMAP" ? "(IP do sensor)" : "(MACVLAN)"}</span></td>
+      <td>${semContato ? badge("NEUTRO", "SEM CONTATO") : ESTADO[i.estado]}${i.estado === "FALHA" ? `<div class="small" style="color:var(--critica);margin:6px 0 2px;max-width:340px;line-height:1.4">${esc(i.erro)}</div>` : ""}</td>
+      <td style="text-align:right;white-space:nowrap">${isAdmin() && ["ATIVA", "FALHA"].includes(i.estado) ? `${i.estado === "FALHA" ? `<button class="btn sm" data-act="retry" data-id="${i.id}">Tentar novamente</button> ` : ""}<button class="btn sm danger" data-act="remover" data-id="${i.id}">Remover</button>` : ""}</td></tr>`;
+  }).join("")}</tbody></table></section>
+  ${lista.some((i) => snById(i.sensor)?.status === "OFFLINE") ? `<div class="note warn">${ICON.warn}<div><b>SEM CONTATO</b> significa que o sensor parou de responder: o último estado conhecido era ATIVA, mas o manager não consegue confirmar.</div></div>` : ""}`;
+}
+
+/* ============ Assistente de implantação (3 etapas) ============ */
+function proximoIp(sg) {
+  const usados = new Set(D.instancias.filter((i) => i.seg === sg.id && i.estado !== "REMOVIDA").map((i) => i.ip));
+  for (let n = ipNum(sg.ini); n <= ipNum(sg.fim); n++) { const ip = [n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255].join("."); if (!usados.has(ip)) return ip; }
+  return "";
+}
+function implantar() {
+  const W = (UI.wiz ||= { step: 1, seg: null, sensor: null, perfil: null, ip: "", erro: "" });
+  const nomes = ["Onde", "Perfil", "Revisão"];
+  setTop("Implantar honeypot", "A isca aparece na VLAN como um host próprio, com IP e MAC dedicados", "", '<a href="#/honeypots">Honeypots</a><span aria-hidden="true">/</span><span>Implantar</span>');
+  const steps = `<ol class="steps" aria-label="Etapas">${nomes.map((n, k) => `<li class="${k + 1 < W.step ? "feito" : k + 1 === W.step ? "atual" : ""}" ${k + 1 === W.step ? 'aria-current="step"' : ""}><span class="n">${k + 1 < W.step ? "✓" : k + 1}</span><b style="font-weight:500">${n}</b></li>`).join("")}</ol>`;
+  const sg = W.seg && segById(W.seg), sn = W.sensor && snById(W.sensor), pf = W.perfil && perfilById(W.perfil);
+  const iface = sn && sg && sn.ifs.find((f) => f.seg === sg.id);
+  let corpo = "";
+  if (!D.segmentos.length || !D.sensores.length) {
+    corpo = `<div class="empty">Para implantar, cadastre ao menos um segmento e um sensor online.<div style="display:flex;gap:10px"><a class="btn" href="#/segmentos">Segmentos</a><a class="btn" href="#/sensores">Sensores</a></div></div>`;
+  } else if (W.step === 1) {
+    const sensoresSeg = sg ? D.sensores.filter((s) => s.ifs.some((f) => f.seg === sg.id)) : [];
+    corpo = `<h2 style="margin:0 0 4px;font-size:17px">Em qual segmento a isca vai ficar?</h2><p class="muted" style="margin:0 0 16px">Só aparecem sensores com interface no segmento escolhido.</p>
+    <div class="grid g3">${D.segmentos.map((s) => { const livre = proximoIp(s); return `<button class="pick" data-act="w-seg" data-id="${s.id}" aria-pressed="${W.seg === s.id}" ${livre ? "" : "disabled"}><b style="font-size:15px">VLAN ${s.vlan} · ${esc(s.nome)}</b><span class="mono small muted">${s.subrede}</span><span class="small muted">${livre ? `Faixa .${s.ini.split(".").pop()} a .${s.fim.split(".").pop()} · próximo livre .${livre.split(".").pop()}` : "Faixa reservada esgotada"}</span></button>`; }).join("")}</div>
+    ${sg ? `<h3 style="margin:24px 0 12px;font-size:15px">Sensor</h3>${sensoresSeg.length ? `<div class="grid g3">${sensoresSeg.map((s) => { const f = s.ifs.find((x) => x.seg === sg.id); const ok = s.status === "ONLINE"; return `<button class="pick" data-act="w-sensor" data-id="${s.id}" aria-pressed="${W.sensor === s.id}" ${ok ? "" : "disabled"}><span class="row" style="width:100%"><b class="mono" style="font-weight:500">${esc(s.nome)}</b>${stSensor(s.status)}</span><span class="small muted"><span class="mono">${esc(f.pai)}</span> · ${f.rede === "MACVLAN" ? "MACVLAN (IP e MAC próprios)" : "PORTMAP (IP do sensor)"}</span></button>`; }).join("")}</div>` : `<div class="note warn">${ICON.warn}<div>Nenhum sensor tem interface neste segmento.</div></div>`}` : ""}`;
+  } else if (W.step === 2) {
+    corpo = `<h2 style="margin:0 0 4px;font-size:17px">Escolha o perfil da isca</h2><p class="muted" style="margin:0 0 16px">Os serviços emulados definem o que um atacante encontra ao varrer o segmento.</p>
+    <div class="grid g3">${D.perfis.map((p) => `<button class="pick" data-act="w-perfil" data-id="${p.id}" aria-pressed="${W.perfil === p.id}"><b style="font-size:15px">${p.nome}</b><span class="mono small muted">${p.motor}</span><span class="chips">${p.portas.map((x) => `<span class="chip">${x}</span>`).join("")}</span><span class="row small" style="width:100%;border-top:1px solid var(--border);padding-top:10px"><span>SO aparente em varredura</span><span class="mono" style="color:${p.aviso ? "var(--alta)" : "var(--text)"}">${p.so}</span></span><span class="row small" style="width:100%"><span>Memória</span><span class="mono" style="color:var(--text)">até 256 MB</span></span></button>`).join("")}</div>
+    <div class="note info" style="margin-top:16px">${ICON.info}<div>Todas as iscas rodam em container e compartilham o kernel do sensor. Uma varredura com detecção de sistema operacional identifica todas como Linux, inclusive o perfil de servidor Windows.</div></div>`;
+  } else {
+    const portmap = iface.rede === "PORTMAP";
+    const ip = portmap ? iface.ip : (W.ip || proximoIp(sg));
+    W.ip = ip;
+    corpo = `<h2 style="margin:0 0 16px;font-size:17px">Revise e confirme</h2>
+    <div class="kv" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><span>Segmento</span><span>VLAN ${sg.vlan} · ${esc(sg.nome)}</span></div><div><span>Sensor e interface</span><span>${esc(sn.nome)} · ${esc(iface.pai)} (${iface.rede})</span></div><div><span>Perfil</span><span>${esc(pf.nome)} · ${esc(pf.motor)}</span></div><div><span>Portas</span><span>${pf.portas.join(", ")}</span></div></div>
+    <div class="f" style="margin-top:20px;max-width:360px"><label for="wip">${portmap ? "Endereço (IP do próprio sensor)" : `IP da isca (faixa ${sg.ini} a ${sg.fim})`}</label><input id="wip" class="in mono ${W.erro ? "err" : ""}" value="${esc(ip)}" ${portmap ? "readonly" : ""} aria-describedby="wip-e" ${W.erro ? 'aria-invalid="true"' : ""}>${W.erro ? `<span id="wip-e" class="err-msg">${esc(W.erro)}</span>` : '<span id="wip-e" class="small muted">Sugerido: próximo endereço livre da faixa.</span>'}</div>
+    <div class="note warn" style="margin-top:16px">${ICON.warn}<div>Antes de subir a isca, o agente testa se o endereço já responde na rede (sonda ARP). Se responder, a instância vai para FALHA em vez de causar conflito.</div></div>`;
+  }
+  const pode = W.step === 1 ? !!(W.seg && W.sensor) : W.step === 2 ? !!W.perfil : true;
+  $("#view").innerHTML = `<div style="display:flex;flex-direction:column;gap:20px">${steps}<section class="card" style="padding:22px 24px">${corpo}</section>
+    <div style="display:flex;justify-content:space-between;gap:10px"><button class="btn" data-act="w-voltar">${W.step === 1 ? "Cancelar" : "Voltar"}</button>${D.segmentos.length && D.sensores.length ? `<button class="btn pri" data-act="w-avancar" ${pode ? "" : "disabled"}>${W.step === 3 ? "Implantar" : "Continuar"}</button>` : ""}</div></div>`;
+}
+function wizConfirmar() {
+  const W = UI.wiz, sg = segById(W.seg), sn = snById(W.sensor), iface = sn.ifs.find((f) => f.seg === sg.id);
+  const ip = ($("#wip")?.value || "").trim();
+  const erro = (msg) => { W.erro = msg; W.ip = ip; implantar(); };
+  if (iface.rede === "MACVLAN") {
+    if (!validIp(ip)) return erro("Endereço IPv4 inválido.");
+    if (ipNum(ip) < ipNum(sg.ini) || ipNum(ip) > ipNum(sg.fim)) return erro("Fora da faixa reservada do segmento.");
+    if (ip === sg.gw) return erro("Este é o gateway do segmento.");
+    if (D.instancias.some((i) => i.ip === ip && i.estado !== "REMOVIDA")) return erro("Já existe uma isca com este IP.");
+  } else if (D.instancias.some((i) => i.sensor === sn.id && i.estado !== "REMOVIDA" && perfilById(i.perfil).portas.some((p) => perfilById(W.perfil).portas.includes(p)))) {
+    return erro("Uma porta deste perfil já está em uso neste sensor.");
+  }
+  const pf = perfilById(W.perfil);
+  const nome = `${pf.motor === "Cowrie" ? "cowrie" : "canary"}-${String(D.instancias.length + 1).padStart(2, "0")}`;
+  const inst = { id: "i" + rndHex(3), nome, perfil: pf.id, sensor: sn.id, seg: sg.id, ip, estado: "PENDENTE" };
+  D.instancias.push(inst); audit("Implantou honeypot", `${nome} · ${ip}`);
+  UI.wiz = null; location.hash = "#/honeypots";
+  toast(`${nome} criada. O sensor aplica no próximo ciclo (até 30 s).`);
+  setTimeout(() => { inst.estado = "ATIVA"; toast(`${nome} está ATIVA em ${ip}.`); route(); }, 3000);
+}
+
+/* ============ Segmentos ============ */
+function segmentos() {
+  setTop("Segmentos", "VLANs monitoradas e a faixa de IPs reservada para as iscas", isAdmin() ? '<button class="btn pri" data-act="novo-seg">Novo segmento</button>' : "");
+  if (!D.segmentos.length) { $("#view").innerHTML = `<section class="card"><div class="empty"><b style="color:var(--text)">Nenhum segmento cadastrado</b>Comece pela VLAN onde uma máquina comprometida teria mais alvos, como a de usuários.${isAdmin() ? '<button class="btn pri" data-act="novo-seg">Novo segmento</button>' : ""}</div></section>`; return; }
+  $("#view").innerHTML = `<section class="tbl-wrap"><table class="tbl"><thead><tr><th>VLAN</th><th>Nome</th><th>Subrede</th><th>Gateway</th><th>Faixa reservada</th><th>Iscas</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${D.segmentos.map((s) => { const n = D.instancias.filter((i) => i.seg === s.id && i.estado !== "REMOVIDA").length; return `<tr><td class="mono">${s.vlan}</td><td>${esc(s.nome)}</td><td class="mono">${s.subrede}</td><td class="mono">${s.gw}</td><td class="mono small">${s.ini} a ${s.fim}</td><td class="mono">${n}</td><td style="text-align:right">${isAdmin() ? `<button class="btn sm danger" data-act="del-seg" data-id="${s.id}" ${n ? 'disabled title="Remova as iscas deste segmento primeiro"' : ""}>Remover</button>` : ""}</td></tr>`; }).join("")}</tbody></table></section>
+  <div class="note info">${ICON.info}<div>A faixa reservada precisa estar fora do escopo DHCP. O sistema só valida que ela está dentro da subrede e não inclui o gateway; um segmento com iscas não pode ser removido.</div></div>`;
+}
+function dlgNovoSeg(err = "", v = {}) {
+  openDlg(`<form class="dlg" data-form="seg" novalidate><h2 id="dlg-t">Novo segmento</h2>
+    <div class="grid" style="grid-template-columns:120px minmax(0,1fr)"><div class="f"><label for="sv">VLAN ID</label><input id="sv" name="vlan" class="in mono" value="${esc(v.vlan ?? "40")}"></div><div class="f"><label for="sn">Nome</label><input id="sn" name="nome" class="in" value="${esc(v.nome ?? "Impressoras")}"></div></div>
+    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="f"><label for="ss">Subrede (/24)</label><input id="ss" name="subrede" class="in mono" value="${esc(v.subrede ?? "192.168.40.0/24")}"></div><div class="f"><label for="sgw">Gateway</label><input id="sgw" name="gw" class="in mono" value="${esc(v.gw ?? "192.168.40.1")}"></div>
+    <div class="f"><label for="si">Faixa: início</label><input id="si" name="ini" class="in mono" value="${esc(v.ini ?? "192.168.40.240")}"></div><div class="f"><label for="sf">Faixa: fim</label><input id="sf" name="fim" class="in mono" value="${esc(v.fim ?? "192.168.40.254")}"></div></div>
+    ${err ? `<div class="note bad" role="alert">${ICON.bad}<div>${esc(err)}</div></div>` : ""}
+    <div class="act"><button type="button" class="btn" data-act="fechar">Cancelar</button><button class="btn pri" type="submit">Salvar segmento</button></div></form>`);
+}
+function salvarSeg(form) {
+  const v = Object.fromEntries(new FormData(form)); const vlan = Number(v.vlan);
+  const base = (v.subrede.split("/")[0] || "").split(".").slice(0, 3).join(".");
+  const dentro = (ip) => validIp(ip) && ip.split(".").slice(0, 3).join(".") === base;
+  let err = "";
+  if (!(vlan >= 1 && vlan <= 4094)) err = "VLAN ID deve estar entre 1 e 4094.";
+  else if (D.segmentos.some((s) => s.vlan === vlan)) err = "Já existe um segmento com essa VLAN.";
+  else if (!/\/24$/.test(v.subrede) || !validIp(v.subrede.split("/")[0])) err = "Neste protótipo, informe uma subrede /24.";
+  else if (![v.gw, v.ini, v.fim].every(dentro)) err = "Gateway e faixa precisam estar dentro da subrede.";
+  else if (ipNum(v.ini) > ipNum(v.fim)) err = "O início da faixa deve ser menor que o fim.";
+  else if (ipNum(v.gw) >= ipNum(v.ini) && ipNum(v.gw) <= ipNum(v.fim)) err = "A faixa não pode incluir o gateway.";
+  if (err) return dlgNovoSeg(err, v);
+  D.segmentos.push({ id: "s" + rndHex(3), vlan, nome: v.nome || `VLAN ${vlan}`, subrede: v.subrede, gw: v.gw, ini: v.ini, fim: v.fim });
+  D.sensores.filter((s) => s.modo === "All-in-one" && s.status === "ONLINE").forEach((s) => s.ifs.push({ seg: D.segmentos.at(-1).id, pai: `eth0.${vlan}`, rede: "MACVLAN" }));
+  audit("Criou segmento", `VLAN ${vlan} · ${v.nome}`); closeDlg(); toast(`Segmento VLAN ${vlan} criado.`); route();
+}
+
+/* ============ Regras, exceções, auditoria ============ */
+function regras() {
+  setTop("Regras de alerta", "Quando um evento ou uma falha vira mensagem no Teams (via Workflows)", "");
+  $("#view").innerHTML = `<section class="tbl-wrap"><table class="tbl"><thead><tr><th>Regra</th><th>Condição</th><th>Destino</th><th>Ativa</th></tr></thead><tbody>${D.regras.map((r) => `<tr><td>${esc(r.nome)} ${r.sistema ? badge("NEUTRO", "SISTEMA") : ""}</td><td class="small muted">${esc(r.cond)}</td><td class="small">${esc(r.destino)}</td><td><button class="sw" role="switch" aria-checked="${r.ativa}" aria-label="Regra ${esc(r.nome)} ativa" data-act="toggle-regra" data-id="${r.id}" ${isAdmin() ? "" : "disabled"}></button></td></tr>`).join("")}</tbody></table></section>
+  <div class="note info">${ICON.info}<div>Alertas repetidos da mesma origem, isca e classificação em 5 minutos viram um alerta só, com contador. Falha no webhook tenta de novo até 3 vezes; o evento nunca é descartado.</div></div>`;
+}
+function excecoes() {
+  setTop("Exceções", "Origens autorizadas a tocar as iscas (scanner, monitoramento, inventário)", isAdmin() ? '<button class="btn pri" data-act="nova-excecao">Nova exceção</button>' : "");
+  const n = (o) => D.eventos.filter((e) => e.origem === o).length;
+  $("#view").innerHTML = `<div class="note info">${ICON.info}<div>Eventos dessas origens continuam <b>registrados</b>, mas não geram alerta. Sem isso, ferramentas legítimas como a descoberta do Zabbix inundariam o Teams.</div></div>
+  <section class="tbl-wrap">${D.excecoes.length ? `<table class="tbl"><thead><tr><th>Origem</th><th>Serviço</th><th>Motivo</th><th>Criada por</th><th>Eventos registrados</th><th><span class="sr">Ações</span></th></tr></thead><tbody>${D.excecoes.map((x) => `<tr><td class="mono">${esc(x.origem)}</td><td>${esc(x.servico)}</td><td>${esc(x.motivo)}</td><td class="small">${esc(x.por)} · ${new Date(x.em).toLocaleDateString("pt-BR")}</td><td class="mono">${n(x.origem)}</td><td style="text-align:right">${isAdmin() ? `<button class="btn sm danger" data-act="del-exc" data-id="${x.id}">Remover</button>` : ""}</td></tr>`).join("")}</tbody></table>` : '<div class="empty">Nenhuma exceção cadastrada.</div>'}</section>`;
+}
+function dlgExcecao(origem = "") {
+  openDlg(`<form class="dlg" data-form="exc" novalidate><h2 id="dlg-t">Nova exceção</h2>
+    <div class="f"><label for="xo">Origem (IP)</label><input id="xo" name="origem" class="in mono" value="${esc(origem)}" placeholder="192.168.99.10"></div>
+    <div class="f"><label for="xm">Motivo</label><input id="xm" name="motivo" class="in" placeholder="ex.: scanner de vulnerabilidades autorizado"></div>
+    <div class="note warn">${ICON.warn}<div>Uma exceção cria um ponto cego para alertas. Se essa origem for comprometida, os eventos dela não vão notificar ninguém. Toda exceção fica na auditoria.</div></div>
+    <div class="act"><button type="button" class="btn" data-act="fechar">Cancelar</button><button class="btn pri" type="submit">Criar exceção</button></div></form>`);
+}
+function auditoria() {
+  setTop("Auditoria", "Registro imutável das ações administrativas", "");
+  $("#view").innerHTML = `<section class="tbl-wrap">${D.auditoria.length ? `<table class="tbl"><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th></tr></thead><tbody>${D.auditoria.map((a) => `<tr><td class="mono small">${fmtDH(a.ts)}</td><td>${esc(a.quem)}</td><td>${esc(a.acao)}</td><td class="mono small">${esc(a.alvo)}</td></tr>`).join("")}</tbody></table>` : '<div class="empty">Nenhuma ação registrada ainda.</div>'}</section>`;
+}
+
+/* ============ diálogos ============ */
+let pendente = null;
+function openDlg(html) { const d = $("#dlg"); d.innerHTML = html; if (!d.open) d.showModal(); d.querySelector("input,button")?.focus(); }
+function closeDlg() { const d = $("#dlg"); if (d.open) d.close(); }
+function confirmar(titulo, texto, rotulo, fn) {
+  pendente = fn;
+  openDlg(`<div class="dlg"><h2 id="dlg-t">${titulo}</h2><p class="muted" style="margin:0;line-height:1.55">${texto}</p><div class="act"><button class="btn" data-act="fechar">Cancelar</button><button class="btn danger" data-act="confirmar">${rotulo}</button></div></div>`);
+}
+
+/* ============ interação ============ */
+document.addEventListener("click", (ev) => {
+  const row = ev.target.closest("tr[data-go]");
+  if (row && !ev.target.closest("a,button")) { location.hash = row.dataset.go; return; }
+  const el = ev.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id, W = UI.wiz;
+  switch (a) {
+    case "tabela": UI.tabela = !UI.tabela; route(); break;
+    case "filtrar": UI.filtro = { ...FILTRO0(), q: el.dataset.q }; if (location.hash === "#/eventos") route(); break;
+    case "limpar": UI.filtro = FILTRO0(); route(); break;
+    case "csv": exportarCsv(); break;
+    case "tri": { const e = D.eventos.find((x) => x.num === el.dataset.n); e.tri = el.dataset.v; audit(el.dataset.v === "TRATADO" ? "Marcou evento como tratado" : "Assumiu análise de evento", e.num); toast(`${e.num}: ${el.dataset.v === "TRATADO" ? "marcado como tratado" : "em análise"}.`); route(); break; }
+    case "senha": UI.mostrarSenha = !UI.mostrarSenha; if (UI.mostrarSenha) audit("Visualizou senha capturada", location.hash.split("/")[2]); route(); break;
+    case "copiar-json": copy($("#raw").textContent); break;
+    case "copiar": copy(el.dataset.txt); break;
+    case "fechar": closeDlg(); break;
+    case "confirmar": { const fn = pendente; pendente = null; closeDlg(); fn && fn(); break; }
+    case "novo-sensor": dlgNovoSensor(); break;
+    case "simular-enroll": {
+      closeDlg();
+      const s = { id: "sn" + rndHex(3), nome: `sensor-${String(D.sensores.length + 1).padStart(2, "0")}`, modo: "All-in-one", status: "ONLINE", hb: Date.now(), versao: "0.1.0", ifs: D.segmentos.map((g) => ({ seg: g.id, pai: `eth0.${g.vlan}`, rede: "MACVLAN" })) };
+      D.sensores.push(s); audit("Registrou sensor", s.nome);
+      toast(`${s.nome} registrado e ONLINE.${D.segmentos.length ? "" : " Cadastre um segmento para associar interfaces."}`); route(); break;
+    }
+    case "revogar": { const s = snById(id); confirmar(`Revogar ${esc(s.nome)}?`, "A credencial do sensor é invalidada na hora e o agente derruba as iscas dele. Os eventos já recebidos ficam guardados. Para voltar a usar este host, será preciso um novo token.", "Revogar sensor", () => { s.status = "REVOGADO"; D.instancias.filter((i) => i.sensor === s.id).forEach((i) => (i.estado = "REMOVIDA")); audit("Revogou sensor", s.nome); toast(`${s.nome} revogado.`); route(); }); break; }
+    case "remover": { const i = instById(id); confirmar(`Remover ${esc(i.nome)}?`, `A isca deixa de existir em ${esc(i.ip)} no próximo ciclo do agente. Os eventos dela continuam no histórico.`, "Remover isca", () => { i.estado = "REMOVENDO"; audit("Removeu honeypot", `${i.nome} · ${i.ip}`); route(); setTimeout(() => { i.estado = "REMOVIDA"; toast(`${i.nome} removida.`); route(); }, 2500); }); break; }
+    case "retry": { const i = instById(id); i.estado = "PENDENTE"; audit("Tentou recriar honeypot", i.nome); route(); setTimeout(() => { i.estado = "FALHA"; i.erro = "O endereço continua respondendo à sonda ARP. Escolha outro IP da faixa ou verifique o DHCP."; toast(`${i.nome} voltou para FALHA.`); route(); }, 2500); break; }
+    case "novo-seg": dlgNovoSeg(); break;
+    case "del-seg": { const s = segById(id); confirmar(`Remover VLAN ${s.vlan}?`, "O segmento deixa de ser monitorado. As interfaces de sensores associadas a ele também saem.", "Remover segmento", () => { D.segmentos = D.segmentos.filter((x) => x.id !== id); D.sensores.forEach((sn) => (sn.ifs = sn.ifs.filter((f) => f.seg !== id))); audit("Removeu segmento", `VLAN ${s.vlan}`); route(); }); break; }
+    case "toggle-regra": { const r = D.regras.find((x) => x.id === id); r.ativa = !r.ativa; audit(r.ativa ? "Ativou regra" : "Desativou regra", r.nome); route(); break; }
+    case "nova-excecao": dlgExcecao(el.dataset.q || ""); break;
+    case "del-exc": { const x = D.excecoes.find((y) => y.id === id); D.excecoes = D.excecoes.filter((y) => y.id !== id); D.eventos.forEach((e) => { if (e.origem === x.origem) { e.excecao = false; if (e.tri === "EXCECAO") e.tri = "NOVO"; } }); audit("Removeu exceção", x.origem); toast("Exceção removida. Eventos dessa origem voltam a alertar."); route(); break; }
+    case "w-seg": { W.seg = id; W.sensor = null; W.ip = ""; const ss = D.sensores.filter((s) => s.status === "ONLINE" && s.ifs.some((f) => f.seg === id)); if (ss.length === 1) W.sensor = ss[0].id; implantar(); break; }
+    case "w-sensor": W.sensor = id; W.ip = ""; implantar(); break;
+    case "w-perfil": W.perfil = id; implantar(); break;
+    case "w-voltar": W.erro = ""; if (W.step === 1) { UI.wiz = null; location.hash = "#/honeypots"; } else { W.step--; implantar(); } break;
+    case "w-avancar": W.erro = ""; if (W.step < 3) { W.step++; implantar(); } else wizConfirmar(); break;
+  }
+});
+document.addEventListener("submit", (ev) => {
+  const f = ev.target.closest("form[data-form]"); if (!f) return; ev.preventDefault();
+  if (f.dataset.form === "seg") salvarSeg(f);
+  if (f.dataset.form === "exc") {
+    const v = Object.fromEntries(new FormData(f)); const o = v.origem.trim();
+    if (!validIp(o)) { f.querySelector("#xo").classList.add("err"); f.querySelector("#xo").focus(); return; }
+    D.excecoes.push({ id: "x" + rndHex(3), origem: o, servico: "Todos", motivo: v.motivo || "Sem motivo informado", por: "Lucas R.", em: Date.now() });
+    D.eventos.forEach((e) => { if (e.origem === o) { e.excecao = true; e.tri = "EXCECAO"; } });
+    audit("Criou exceção", o); closeDlg(); toast(`Exceção criada para ${o}.`); location.hash = "#/excecoes";
+  }
+});
+document.addEventListener("input", (ev) => {
+  const k = ev.target.dataset?.f; if (!k) return;
+  UI.filtro[k] = ev.target.value;
+  const idSel = ev.target.id, pos = ev.target.selectionStart;
+  eventos();
+  const el = document.getElementById(idSel); el.focus();
+  if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos);
+});
+$("#perfil").addEventListener("change", (e) => { UI.perfil = e.target.value; UI.mostrarSenha = false; toast(isAdmin() ? "Vendo como Administrador." : "Vendo como Analista: consulta e triagem, sem configuração."); route(); });
+$("#modo").addEventListener("change", (e) => { D = e.target.value === "vazio" ? vazio() : seed(); UI.wiz = null; UI.filtro = FILTRO0(); if (location.hash === "#/painel") route(); else location.hash = "#/painel"; });
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+route();
+</script>
+</body>
+</html>
