@@ -44,7 +44,7 @@ flowchart LR
     ATK["Invasor dentro<br/>da VLAN 10"] -- "toca a isca" --> I1
     A -- "cria e remove as iscas" --> I1
     A -- "cria e remove as iscas" --> I2
-    A -- "phone-home TLS<br/>(só conexão de saída)" --> M
+    A -- "HTTPS, sempre iniciado<br/>pelo agente" --> M
     M -- "alerta" --> T["Teams ou outro webhook"]
 ```
 
@@ -53,7 +53,7 @@ flowchart LR
 3. **Iscas:** containers do Cowrie e do OpenCanary, cada um com **endereço próprio dentro do segmento**, aparecendo na rede como mais uma máquina.
 4. **Alerta:** o manager normaliza o evento, classifica (varredura ou tentativa de exploração), mapeia para técnicas do [MITRE ATT&CK](https://attack.mitre.org/) e dispara o alerta.
 
-**Modelo phone-home:** o manager nunca acessa as VLANs. É o agente que inicia a conexão de saída, cifrada com TLS, então basta uma regra de saída no firewall, só para o manager.
+**Cliente e servidor:** o agente é o cliente e o manager é o servidor. O manager nunca acessa as VLANs: é sempre o agente que inicia a conexão, cifrada com TLS, então basta uma regra de saída no firewall, só para o manager.
 
 ## O que o Mellyx promete e o que não promete
 
@@ -100,19 +100,21 @@ A proposta do Mellyx foi registrada neste repositório em **12/06/2026**, de for
 | I1 a I4, MVP (M2) | Registro de sensor, implantação de iscas, eventos, classificação e alertas | Meta: 31/01/2027 |
 | I5 e I6 | Painel completo, segundo motor de isca, auditoria, endurecimento e manual | Primeiro semestre de 2027 |
 | Validação (M3) | Experimentos em laboratório, incluindo comparação com o HoneyWire | Primeiro semestre de 2027 |
-| Defesa (M4) | Monografia e banca | Meados de 2027 |
+| Defesa (M4) | Monografia e banca prática, com o Mellyx funcionando ao vivo | Meados de 2027 |
 
-## Estrutura do repositório (planejada)
+## Estrutura do repositório
 
 ```
 mellyx/
+├── agent/       # agente do sensor (Go)
 ├── backend/     # API do manager (Python)
-├── frontend/    # painel web (React)
-├── agent/       # agente do sensor
-├── database/    # migrações e dados iniciais
-├── docs/        # requisitos, regras de negócio, casos de uso, DER, arquitetura, testes, ADRs
-└── assets/      # imagens do README
+├── frontend/    # painel web (React + TypeScript)
+├── infra/       # compose, laboratório e instalação
+├── doc/         # especificação: requisitos, regras de negócio, casos de uso, arquitetura, ADRs
+└── AGENTS.md    # regras para assistentes de IA
 ```
+
+A documentação começa pelo [índice em `doc/`](doc/README.md).
 
 ---
 
@@ -124,7 +126,9 @@ O nome **Mellyx** vem de *mel* e *mellis* (mel, em latim), em referência a *hon
 
 ## Uso de inteligência artificial
 
-Ferramentas de IA podem apoiar partes repetitivas do desenvolvimento (componentes de interface, código de infraestrutura, testes e revisão de texto). As decisões de arquitetura e de segurança, os registros de decisão (ADRs) e as análises do trabalho são do autor, e todo código que entra no repositório é revisado e explicável por ele. O uso será declarado na monografia.
+Ferramentas de IA podem apoiar partes repetitivas do desenvolvimento (componentes de interface, código de infraestrutura, testes e revisão de texto). As decisões de arquitetura e de segurança, os registros de decisão (ADRs) e as análises do trabalho são dos autores, e todo código que entra no repositório é revisado e explicável por eles.
+
+**Nenhuma IA faz commit, push ou pull request neste repositório**: quem faz são os autores, à mão, numa branch separada e com revisão do outro antes de chegar à `main`. As regras completas estão na [política de uso de IA](doc/politica-uso-ia.md) e, para os próprios assistentes, em [`AGENTS.md`](AGENTS.md). O uso será declarado na monografia.
 
 ## Aviso de uso
 
@@ -134,6 +138,6 @@ O Mellyx é uma ferramenta **defensiva**, voltada à **detecção** de atividade
 
 [MIT License](./LICENSE). Componentes de terceiros (Cowrie e OpenCanary) e seus avisos de copyright estão em [Third_party_licenses.md](./Third_party_licenses.md).
 
-## Autor
+## Autores
 
-Desenvolvido por [@zLuuuck](https://github.com/zLuuuck) (Lucas Toterol) como Trabalho de Conclusão de Curso de Análise e Desenvolvimento de Sistemas (UTP).
+Desenvolvido por [@zLuuuck](https://github.com/zLuuuck) (Lucas Toterol) e [@cfarze](https://github.com/cfarze) (Caio Arze) como Trabalho de Conclusão de Curso de Análise e Desenvolvimento de Sistemas (UTP). A divisão do trabalho está em [`doc/gerencia-projeto/trabalho-em-dupla.md`](doc/gerencia-projeto/trabalho-em-dupla.md).
