@@ -1,10 +1,10 @@
 # Legenda do planejamento do Mellyx
 
-Neste documento explico os códigos que uso nas issues, nos milestones e no quadro do GitHub Projects do Mellyx. Ele provavelmente vai mudar, e talvez eu o divida em documentos menores (um `.md` por assunto).
+Neste documento explicamos os códigos que usamos nas issues, nos milestones e no quadro do GitHub Projects do Mellyx. Ele provavelmente vai mudar, e talvez o dividamos em documentos menores (um `.md` por assunto).
 
-## Como organizo o trabalho
+## Como organizamos o trabalho
 
-O Mellyx é o meu TCC de Análise e Desenvolvimento de Sistemas (UTP). Fiz a especificação primeiro, de forma sequencial (fases F1 a F4). A construção é **iterativa e incremental, com fluxo Kanban** (incrementos I0 a I6). Os marcos (M e P) são datas de controle.
+O Mellyx é o nosso TCC de Análise e Desenvolvimento de Sistemas (UTP), feito em dupla por Lucas e Caio desde 14/12/2026 (divisão do trabalho em [`trabalho-em-dupla.md`](../gerencia-projeto/trabalho-em-dupla.md)). Fizemos a especificação primeiro, de forma sequencial (fases F1 a F4). A construção é **iterativa e incremental, com fluxo Kanban** (incrementos I0 a I6). Os marcos (M e P) são datas de controle.
 
 ```mermaid
 flowchart LR
@@ -20,19 +20,19 @@ flowchart LR
 
 ### Este planejamento não é fixo
 
-As tarefas que estão aqui são as que consigo enxergar hoje. Novas tarefas vão surgir durante o desenvolvimento, e algumas podem mudar de grupo ou ser cortadas pela regra de corte. Quando uma tarefa nova aparece, abro uma issue com o template de tarefa, no grupo em que ela se encaixa, com as horas planejadas, e registro o motivo na revisão do grupo.
+As tarefas que estão aqui são as que conseguimos enxergar hoje. Novas tarefas vão surgir durante o desenvolvimento, e algumas podem mudar de grupo ou ser cortadas pela regra de corte. Quando uma tarefa nova aparece, abrimos uma issue com o template de tarefa, no grupo em que ela se encaixa, com as horas planejadas e o responsável, e registramos o motivo na revisão do grupo.
 
 ## Códigos de agrupamento (viram milestones)
 
 | Código | Nome | O que é |
 |---|---|---|
 | **F1** | Gerência do projeto | Cronograma, escopo, riscos, acompanhamento com a orientação e regulamento. Vai do início ao fim. |
-| **F2** | Fundamentação teórica | Estudo de deception e honeypots, dos motores que reutilizo (Cowrie e OpenCanary), das soluções existentes e dos trabalhos relacionados. |
+| **F2** | Fundamentação teórica | Estudo de deception e honeypots, dos motores que reutilizamos (Cowrie e OpenCanary), das soluções existentes e dos trabalhos relacionados. |
 | **F3** | Análise e requisitos | Cenário, lacuna, atores, requisitos, regras de negócio, casos de uso e delimitação do MVP. |
 | **F4** | Arquitetura e projeto | Arquitetura cliente e servidor, componentes, modelo de dados, UML, stack, contrato da API e protótipo de telas. |
-| **I0** a **I6** | Incrementos | Fatias verticais de construção. Cada incremento termina com algo que consigo demonstrar no laboratório. |
+| **I0** a **I6** | Incrementos | Fatias verticais de construção. Cada incremento termina com algo que conseguimos demonstrar no laboratório. |
 | **V** | Validação | Testes funcionais (T) e experimentos de avaliação (E) no laboratório segmentado. |
-| **D** | Documentação e defesa | Projeto Lógico (entrega parcial da disciplina), texto final da monografia, slides, demo e ensaio da banca. |
+| **D** | Documentação e defesa | Projeto Lógico (entrega da disciplina), documento final, roteiro da demonstração ao vivo e ensaio da banca. O documento final é o Projeto Lógico acrescido da implementação, da avaliação e da conclusão. A banca é prática: mostramos o produto funcionando, sem slides. |
 
 ### Incrementos
 
@@ -44,7 +44,7 @@ As tarefas que estão aqui são as que consigo enxergar hoje. Novas tarefas vão
 | **I3** Eventos e classificação | Um ataque do Kali aparece classificado na interface |
 | **I4** Alertas | O alerta chega no Teams; fecha o MVP |
 | **I5** OpenCanary, painel e auditoria | Painel completo |
-| **I6** Endurecimento e manual | Sistema pronto para a validação |
+| **I6** Endurecimento, instalador e manual | Sistema pronto para a validação, com o pacote de instalação (instalador do sensor em Go e o manager em um .zip) |
 
 ## Marcos
 
@@ -52,18 +52,18 @@ As tarefas que estão aqui são as que consigo enxergar hoje. Novas tarefas vão
 |---|---|---|---|
 | **M0** | Concepção | Tema aprovado, escopo e riscos registrados | Parcialmente concluído (nov/2026); falta a aprovação formal |
 | **M1** | Elaboração | Arquitetura executável: isca em macvlan, evento numa API mínima e bloqueadores respondidos | Fim do I0 |
-| **P1** | Elaboração (documento) | Projeto Lógico entregue na disciplina de Projeto e Desenvolvimento de Sistemas | Data da disciplina |
+| **P1** | Elaboração (documento) | Projeto Lógico entregue na disciplina de Projeto e Desenvolvimento de Sistemas | Rascunho no recesso; entrega na data da disciplina |
 | **M2** | Construção | MVP ponta a ponta: enrollment, implantação pela interface, evento classificado e alerta no Teams | Fim do I4 (meta: 31/01/2027) |
 | **M3** | Transição | I5 e I6 entregues ou cortados; validação executada | Meio do 5º semestre |
-| **M4** | Defesa | Monografia entregue e demo ensaiada | Data oficial da UTP |
+| **M4** | Defesa | Entrega do documento final e do pacote de instalação, e demonstração ao vivo ensaiada pelos dois | Data oficial da UTP |
 
-Uso as fases de concepção, elaboração, construção e transição só como datas de controle.
+Usamos as fases de concepção, elaboração, construção e transição só como datas de controle.
 
-**Regra de corte:** se o M2 não estiver pronto até 31/01/2027, o I5 se reduz ao normalizador do OpenCanary e o painel mostra contagens sem gráfico. Se sobrar tempo, eu invisto em qualidade, nunca em escopo novo.
+**Regra de corte:** se o M2 não estiver pronto até 31/01/2027, o I5 se reduz ao normalizador do OpenCanary e o painel mostra contagens sem gráfico. Se sobrar tempo, investimos em qualidade, nunca em escopo novo.
 
 ## Horas
 
-As horas planejadas em cada issue são **estimativas minhas**, feitas com o que sei hoje, e podem sair maiores. Por isso cada issue registra as **horas planejadas** e as **horas reais**, e a diferença entre as duas faz parte da avaliação do próprio planejamento.
+As horas planejadas em cada issue são **estimativas nossas**, feitas com o que sei hoje, e podem sair maiores. Por isso cada issue registra as **horas planejadas** e as **horas reais**, e a diferença entre as duas faz parte da avaliação do próprio planejamento.
 
 ## Códigos de rastreabilidade (aparecem no corpo das issues)
 
@@ -80,7 +80,7 @@ As horas planejadas em cada issue são **estimativas minhas**, feitas com o que 
 
 ### Classificação dos RNF (FURPS+)
 
-Classifico os requisitos não funcionais pelas categorias do FURPS+, como apresentadas por Larman (Grady, 1992 apud Larman, 2001, p. 42 e 43):
+Classificamos os requisitos não funcionais pelas categorias do FURPS+, como apresentadas por Larman (Grady, 1992 apud Larman, 2001, p. 42 e 43):
 
 | Letra | Categoria | RNF do Mellyx |
 |---|---|---|
@@ -111,7 +111,7 @@ flowchart LR
 | Termo | O que é |
 |---|---|
 | **Manager** | O servidor: interface web, API e banco de dados. Guarda a configuração, o estado desejado, os eventos e os alertas. Nunca abre conexão com o sensor. |
-| **Sensor** | O **host** (máquina física ou VM) dedicado ao Mellyx, ligado em porta trunk às VLANs monitoradas. É onde rodam o agente e as iscas. Pode ser a mesma máquina do manager. |
+| **Sensor** | O **host** (máquina física ou VM) dedicado ao Mellyx, ligado em porta trunk às VLANs monitoradas. É onde rodam o agente e as iscas. Pode ser a mesma máquina do manager. No nosso laboratório, é uma VM no notebook do Caio, separada do manager. |
 | **Agente** | O cliente: um **serviço** em Go que roda no sensor como serviço do sistema. É a única ponte entre o que existe no sensor e o manager. Ele busca o estado desejado, cria e remove as iscas pelo Docker, lê os logs delas e envia os eventos. As iscas nunca falam com o manager diretamente. |
 | **Isca (instância)** | Um honeypot em container (Cowrie ou OpenCanary) com IP e MAC próprios na VLAN, que para a rede parece um host comum. |
 | **Estado desejado** | O manager registra o que deve existir (quais iscas, em qual VLAN e com qual IP), e o agente compara com o que existe no sensor e corrige a diferença. Chamo essa comparação de reconciliação. |
@@ -132,11 +132,13 @@ flowchart LR
 | `agente`, `api`, `frontend`, `banco`, `lab`, `ci`, `docs`, `pesquisa`, `gestao` | Área do trabalho |
 | `adr`, `teste` | Tipo de entrega |
 
+**Responsável:** cada issue tem um responsável (assignee), `zLuuuck` ou `cfarze`, conforme a [divisão do trabalho](../gerencia-projeto/trabalho-em-dupla.md). Tarefas que misturam API e tela têm os dois.
+
 Uma issue pode ter, e vai ter, várias labels: por exemplo, uma de prioridade, uma de área e, quando couber, `risco`.
 
 ## Quadro Kanban
 
-Separo o trabalho nestas colunas: Backlog > Pronto para fazer > Fazendo (no máximo 2 itens, como referência e não como regra) > Revisão e teste > Feito.
+Separamos o trabalho nestas colunas: Backlog > Pronto para fazer > Fazendo (no máximo 2 itens, como referência e não como regra) > Revisão e teste > Feito.
 
 **Definição de pronto de um incremento:** o fluxo funciona no laboratório e pode ser demonstrado; as regras determinísticas tocadas têm teste automatizado passando na CI; a migração do banco está aplicada e versionada; os endpoints novos estão descritos no contrato da API.
 

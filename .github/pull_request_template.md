@@ -18,5 +18,8 @@ Closes #
 
 ## Uso de IA nesta mudança
 
+<!-- Regra: nenhuma IA faz commit, push ou PR (doc/politica-uso-ia.md). -->
+
 - [ ] Nenhum
-- [ ] Usei, assim: <!-- o quê e onde; as decisões de arquitetura e de segurança são minhas -->
+- [ ] Usei, assim: <!-- o quê e onde; as decisões de arquitetura e de segurança são nossas -->
+- [ ] Os commits desta branch foram feitos à mão por um de nós
