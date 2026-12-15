@@ -32,7 +32,7 @@ As tarefas que estão aqui são as que conseguimos enxergar hoje. Novas tarefas 
 | **F4** | Arquitetura e projeto | Arquitetura cliente e servidor, componentes, modelo de dados, UML, stack, contrato da API e protótipo de telas. |
 | **I0** a **I6** | Incrementos | Fatias verticais de construção. Cada incremento termina com algo que conseguimos demonstrar no laboratório. |
 | **V** | Validação | Testes funcionais (T) e experimentos de avaliação (E) no laboratório segmentado. |
-| **D** | Documentação e defesa | Projeto Lógico (entrega da disciplina, a confirmar), texto final da monografia, roteiro da demonstração ao vivo e ensaio da banca. A banca é prática: mostramos o produto funcionando, sem slides. |
+| **D** | Documentação e defesa | Projeto Lógico (entrega da disciplina), documento final, roteiro da demonstração ao vivo e ensaio da banca. O documento final é o Projeto Lógico acrescido da implementação, da avaliação e da conclusão. A banca é prática: mostramos o produto funcionando, sem slides. |
 
 ### Incrementos
 
@@ -44,7 +44,7 @@ As tarefas que estão aqui são as que conseguimos enxergar hoje. Novas tarefas 
 | **I3** Eventos e classificação | Um ataque do Kali aparece classificado na interface |
 | **I4** Alertas | O alerta chega no Teams; fecha o MVP |
 | **I5** OpenCanary, painel e auditoria | Painel completo |
-| **I6** Endurecimento e manual | Sistema pronto para a validação |
+| **I6** Endurecimento, instalador e manual | Sistema pronto para a validação, com o pacote de instalação (instalador do sensor em Go e o manager em um .zip) |
 
 ## Marcos
 
@@ -52,10 +52,10 @@ As tarefas que estão aqui são as que conseguimos enxergar hoje. Novas tarefas 
 |---|---|---|---|
 | **M0** | Concepção | Tema aprovado, escopo e riscos registrados | Parcialmente concluído (nov/2026); falta a aprovação formal |
 | **M1** | Elaboração | Arquitetura executável: isca em macvlan, evento numa API mínima e bloqueadores respondidos | Fim do I0 |
-| **P1** | Elaboração (documento) | Projeto Lógico entregue na disciplina de Projeto e Desenvolvimento de Sistemas | A confirmar com o professor da disciplina |
+| **P1** | Elaboração (documento) | Projeto Lógico entregue na disciplina de Projeto e Desenvolvimento de Sistemas | Rascunho no recesso; entrega na data da disciplina |
 | **M2** | Construção | MVP ponta a ponta: enrollment, implantação pela interface, evento classificado e alerta no Teams | Fim do I4 (meta: 31/01/2027) |
 | **M3** | Transição | I5 e I6 entregues ou cortados; validação executada | Meio do 5º semestre |
-| **M4** | Defesa | Monografia entregue e demonstração ao vivo ensaiada pelos dois | Data oficial da UTP |
+| **M4** | Defesa | Entrega do documento final e do pacote de instalação, e demonstração ao vivo ensaiada pelos dois | Data oficial da UTP |
 
 Usamos as fases de concepção, elaboração, construção e transição só como datas de controle.
 

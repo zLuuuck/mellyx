@@ -18,8 +18,10 @@ O Mellyx é o TCC de Análise e Desenvolvimento de Sistemas (UTP) de **Lucas** (
 | Frontend (React + TypeScript) | Caio | Todas as telas: login, sensores, segmentos, instâncias, assistente de implantação, eventos, regras de alerta, painel e auditoria, a partir do [protótipo](../arquitetura-projeto/79-prototipo-telas.md) |
 | Acessibilidade e uso sem internet | Caio | Itens do frontend no I6 |
 | Sensor do laboratório | Caio | A VM sensor no notebook dele, ligada em trunk às VLANs |
+| Instalador e pacote de entrega | Lucas | Instalador do sensor em Go (subcomando `install` do agente) e o manager em um .zip com o compose |
 | Manual de instalação e uso | Caio | Com base nos [pré-requisitos de instalação](../arquitetura-projeto/74-componentes-implantacao.md) |
 | Validação | Os dois | Testes funcionais e experimentos no laboratório |
+| Projeto Lógico e documento final | Os dois | O Projeto Lógico da disciplina, que depois recebe a implementação, a avaliação e a conclusão |
 | Demonstração na banca | Os dois | Roteiro, ensaio e apresentação ao vivo |
 
 Uma frente ter quem conduz não impede o outro de ajudar: a divisão serve para cada tarefa ter um responsável claro no quadro.
